@@ -1,0 +1,13 @@
+{
+  "run_dir": "runs/milestone3",
+  "out_dir": "reports/milestone3/results",
+  "seeds": [
+    1,
+    7,
+    13,
+    29
+  ],
+  "n_summary_rows": 96,
+  "n_transfer_rows": 288,
+  "n_classes": 27
+}

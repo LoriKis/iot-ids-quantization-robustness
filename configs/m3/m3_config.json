@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "claim": "Milestone 3 controlled study on M2 split_v2: layer-wise PTQ ablations, QAT/AT interactions with matched controls, cross-model transferability, CPU efficiency, and 27-class error analysis across 4 seeds.",
+  "split_dir": "reports/milestone2/evidence/v4-base/reports/milestone2b/split_v2",
+  "dataset_path": "upstream/PAVE_artifact/data/balanced_CICIoT.csv",
+  "seeds": [1, 7, 13, 29],
+  "architecture": {
+    "input_dim": 39,
+    "d_model": 96,
+    "n_heads": 4,
+    "n_layers": 3,
+    "d_ff": 384,
+    "n_classes": 27,
+    "max_seq_len": 50,
+    "dropout": 0.1
+  },
+  "sequence": {
+    "length": 50,
+    "train_noise_std": 0.01
+  },
+  "training": {
+    "epochs": 25,
+    "batch_size": 512,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "betas": [0.9, 0.999],
+    "eps": 1e-08
+  },
+  "adversarial": {
+    "kind": "pgd",
+    "epsilon": 0.05,
+    "steps": 5,
+    "alpha": 0.025,
+    "restarts": 1,
+    "random_start": true,
+    "clean_weight": 0.5,
+    "adversarial_weight": 0.5
+  },
+  "quantization": {
+    "backend": "qnnpack",
+    "calibration_per_class": 20,
+    "calibration_batch_size": 32,
+    "scopes": ["classifier", "ffn", "attention", "all_linear"]
+  },
+  "execution": {
+    "train_device": "mps",
+    "eval_device": "cpu"
+  },
+  "tuning": {
+    "seed": 1,
+    "at_adv_weights": [0.3, 0.5],
+    "qat_epochs_grid": [3, 5],
+    "qat_lr_grid": [0.0001, 0.00005],
+    "val_pgd_per_class": 20
+  },
+  "evaluation": {
+    "batch_size": 64,
+    "epsilons": [0.05, 0.1],
+    "fgsm": {"kind": "fgsm", "steps": 1, "restarts": 1, "random_start": false},
+    "pgd10": {"kind": "pgd", "steps": 10, "alpha_fraction": 0.25, "restarts": 1, "random_start": true},
+    "pgd20_check": {
+      "kind": "pgd",
+      "steps": 20,
+      "alpha_fraction": 0.25,
+      "restarts": 3,
+      "random_start": true,
+      "per_class_cap": 20,
+      "epsilons": [0.05, 0.1],
+      "models": ["FP32-Ord", "PTQ-Ord-All", "QAT-Ord", "FP32-AT", "PTQ-AT-All", "AT-QAT"]
+    },
+    "surrogate_models": ["PTQ-Ord-All", "PTQ-AT-All", "QAT-Ord", "AT-QAT"],
+    "transfer_sources": [
+      "FP32-Ord",
+      "PTQ-Ord-All",
+      "QAT-Ord",
+      "FP32-AT",
+      "PTQ-AT-All",
+      "AT-QAT",
+      "PTQ-Ord-All__surrogate",
+      "PTQ-AT-All__surrogate"
+    ],
+    "transfer_targets": [
+      "FP32-Ord",
+      "PTQ-Ord-Classifier",
+      "PTQ-Ord-FFN",
+      "PTQ-Ord-Attention",
+      "PTQ-Ord-All",
+      "QAT-Ord",
+      "FP32-AT",
+      "PTQ-AT-All",
+      "AT-QAT"
+    ]
+  },
+  "efficiency": {
+    "seed": 1,
+    "threads": 1,
+    "repetitions": 3,
+    "count": 256,
+    "batch1_warmup": 20,
+    "batch1_timed": 200,
+    "batch256_warmup": 5,
+    "batch256_timed": 30,
+    "models": [
+      "FP32-Ord",
+      "PTQ-Ord-Classifier",
+      "PTQ-Ord-FFN",
+      "PTQ-Ord-Attention",
+      "PTQ-Ord-All",
+      "FP32-Ord-FT",
+      "PTQ-Ord-FT",
+      "QAT-Ord",
+      "FP32-AT",
+      "PTQ-AT-All",
+      "FP32-AT-FT",
+      "PTQ-AT-FT",
+      "AT-QAT"
+    ]
+  }
+}
